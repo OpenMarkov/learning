@@ -1,0 +1,76 @@
+@startuml
+
+hide circle
+
+class ProbNet
+class Node
+class TablePotential
+
+interface Comparable<T> {
++compareTo(var1:T)
+}
+
+class CaseDatabase
+class ModelNetUse
+class ScoreAndSearchAlgorithm
+class HillClimbingAlgorithm
+class EMAlgorithm
+
+class LearningEditProposal
+Comparable <|.. LearningEditProposal
+abstract class LearningEditMotivation
+Comparable <|.. LearningEditMotivation
+
+class PCEditMotivation
+class ScoreEditMotivation
+class
+
+abstract class LearningAlgorithm {
+#alpha:double
+#probNet:ProbNet
+#caseDatabase:CaseDatabase
+#blockedEdits:List
++LearningAlgorithm(probNet:ProbNet,caseDatabase:CaseDatabase,alpha:double)
++run(modelNetUse:ModelNetUse)
++runThillNextPhase()
++init(modelNetUse:ModelNetUse)
++abstract getBestEdit(onlyAllowedEdits:boolean, onlyPositiveEdits:boolean):LearningEditProposal
++getNextEdit(onlyAllowedEdits:boolean, onlyPositiveEdits:boolean):LearningEditProposal
++getMotivation(edit:PNEdit):LearningEditMotivation
++step(bestEdition:PNEdit):ProbNet
++parametricLearning():ProbNet
++blockEdit(edit:LearningEditProposal)
++umblockEdit(edit:LearningEditProposal)
++getPhase():int
++isLastPhase():boolean
++getAbsoluteFrequencies(caseDatabase:CaseDatabase,node:Node):TablePotential
+}
+
+class IndependenceRelationsAlgorithm{
++IndependenceRelationsAlgorithm(probNet:ProbNet,caseDatabase:CaseDatabase, alpha:double)
++init(:modelNetUseModelNetUse)
+}
+
+class PCAlgorithm {
+#probNet:ProbNet
+#cache:Map<Node, Map<Node, PCEditMotivation>>
++getOptimalEdit(onlyAllowedEdits:boolean,onlyPositiveEdits:boolean):LearningEditProposal
++getOptimalEditFromCache(onlyAllowedEdits:boolean,onlyPositiveEdits:boolean):LearningEditProposal
++getOrientationEdit(onlyAllowedEdits:boolean):LearningEditProposal
+}
+
+LearningAlgorithm <|-- IndependenceRelationsAlgorithm
+LearningAlgorithm <|-- ScoreAndSearchAlgorithm
+ScoreAndSearchAlgorithm <|-- HillClimbingAlgorithm
+LearningAlgorithm <|-- EMAlgorithm
+ProbNet <.. LearningAlgorithm
+CaseDatabase <.. LearningAlgorithm
+ModelNetUse <.. LearningAlgorithm
+Node <.. LearningAlgorithm
+TablePotential <.. LearningAlgorithm
+LearningEditProposal <.. LearningAlgorithm
+LearningEditMotivation <.. LearningAlgorithm
+
+IndependenceRelationsAlgorithm <|-- PCAlgorithm
+
+@enduml
