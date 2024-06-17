@@ -26,7 +26,6 @@ class ScoreEditMotivation
 
 abstract class LearningAlgorithm {
 #alpha:double
-#caseDatabase:CaseDatabase
 +LearningAlgorithm(probNet:ProbNet,caseDatabase:CaseDatabase,alpha:double)
 +run(modelNetUse:ModelNetUse)
 +runThillNextPhase()
@@ -58,9 +57,9 @@ class PCAlgorithm {
 
 LearningAlgorithm <|-- IndependenceRelationsAlgorithm
 LearningAlgorithm <|-- ScoreAndSearchAlgorithm
+LearningAlgorithm o--> "1" CaseDatabase
 ScoreAndSearchAlgorithm <|-- HillClimbingAlgorithm
 LearningAlgorithm <|-- EMAlgorithm
-CaseDatabase <.. LearningAlgorithm
 ModelNetUse <.. LearningAlgorithm
 Node <.. LearningAlgorithm
 TablePotential <.. LearningAlgorithm
