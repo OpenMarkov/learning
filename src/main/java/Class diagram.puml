@@ -1,58 +1,69 @@
 @startuml
 
-hide circle
-
-class ProbNet
-class Node
-class TablePotential
+class ProbNet #ffaaaa
+class Node #ffaaaa
+class TablePotential #ffaaaa
 
 interface Comparable<T> {
 +compareTo(var1:T)
 }
 
-class CaseDatabase
-class ModelNetUse
-class ScoreAndSearchAlgorithm
-class HillClimbingAlgorithm
-class EMAlgorithm
+class CaseDatabase #ccff00
+class ModelNetUse #ccff00
+class ScoreAndSearchAlgorithm #FFFF00 {
++ScoreAndSearchAlgorithm(probNet, caseDatabase, metric, alpha)
+}
+class HillClimbingAlgorithm #FFFF00 {
++HillClimbingAlgorithm(probNet, caseDatabase, alpha, metric)
+}
+class EMAlgorithm #FFFF00 {
+    + EMAlgorithm(probNet, caseDatabase, alpha)
+    - ProbNet parametricLearning() throws NormalizeNullVectorException
 
-class LearningEditProposal
+}
+class JointProbabilityCalculator #FFFF00 {
+
++ JointProbabilityCalculator(variables, dataCase, inferenceAlgorithm, expandedNet)
++ Map<Variable, TablePotential> call() throws Exception
+    }
+EMAlgorithm *-- "1" JointProbabilityCalculator
+
+class LearningEditProposal #00ff00
 Comparable <|.. LearningEditProposal
-abstract class LearningEditMotivation
+abstract class LearningEditMotivation #00eeff
 Comparable <|.. LearningEditMotivation
 
-class PCEditMotivation
-class ScoreEditMotivation
+class ScoreEditMotivation #00FFFF
+class PCEditMotivation #00FFFF
 
-abstract class LearningAlgorithm {
+abstract class LearningAlgorithm #ffEE00 {
 #alpha:double
-+LearningAlgorithm(probNet:ProbNet,caseDatabase:CaseDatabase,alpha:double)
-+run(modelNetUse:ModelNetUse)
++LearningAlgorithm(probNet,caseDatabase,alpha)
++run(modelNetUse)
 +runThillNextPhase()
-+init(modelNetUse:ModelNetUse)
-+abstract getBestEdit(onlyAllowedEdits:boolean, onlyPositiveEdits:boolean):LearningEditProposal
-+getNextEdit(onlyAllowedEdits:boolean, onlyPositiveEdits:boolean):LearningEditProposal
-+getMotivation(edit:PNEdit):LearningEditMotivation
-+step(bestEdition:PNEdit):ProbNet
++init(modelNetUse)
++abstract getBestEdit(onlyAllowedEdits,onlyPositiveEdits):LearningEditProposal
++getNextEdit(onlyAllowedEdits, onlyPositiveEdits):LearningEditProposal
++getMotivation(edit):LearningEditMotivation
++step(bestEdition):ProbNet
 +parametricLearning():ProbNet
 +blockEdit(edit:LearningEditProposal)
 +umblockEdit(edit:LearningEditProposal)
 +getPhase():int
 +isLastPhase():boolean
-+getAbsoluteFrequencies(caseDatabase:CaseDatabase,node:Node):TablePotential
++getAbsoluteFrequencies(caseDatabase,node):TablePotential
 }
 
-class IndependenceRelationsAlgorithm{
-+IndependenceRelationsAlgorithm(probNet:ProbNet,caseDatabase:CaseDatabase, alpha:double)
-+init(:modelNetUseModelNetUse)
+abstract class IndependenceRelationsAlgorithm #ffEE00 {
++IndependenceRelationsAlgorithm(probNet,caseDatabase, alpha)
++init(modelNetUse)
 }
 
-class PCAlgorithm {
-#probNet:ProbNet
+class PCAlgorithm #FFFF00 {
 #cache:Map<Node, Map<Node, PCEditMotivation>>
-+getOptimalEdit(onlyAllowedEdits:boolean,onlyPositiveEdits:boolean):LearningEditProposal
-+getOptimalEditFromCache(onlyAllowedEdits:boolean,onlyPositiveEdits:boolean):LearningEditProposal
-+getOrientationEdit(onlyAllowedEdits:boolean):LearningEditProposal
++getOptimalEdit(onlyAllowedEdits,onlyPositiveEdits):LearningEditProposal
++getOptimalEditFromCache(onlyAllowedEdits,onlyPositiveEdits):LearningEditProposal
++getOrientationEdit(onlyAllowedEdits):LearningEditProposal
 }
 
 LearningAlgorithm <|-- IndependenceRelationsAlgorithm
@@ -63,12 +74,14 @@ LearningAlgorithm <|-- EMAlgorithm
 ModelNetUse <.. LearningAlgorithm
 Node <.. LearningAlgorithm
 TablePotential <.. LearningAlgorithm
-LearningEditMotivation <.. LearningAlgorithm
+LearningEditMotivation <.right. LearningAlgorithm
 
 IndependenceRelationsAlgorithm <|-- PCAlgorithm
 
-PCAlgorithm --> "1" ProbNet
-LearningAlgorithm --> "1" ProbNet
+PCAlgorithm o-right-> "1" ProbNet
+LearningAlgorithm o-right-> "1" ProbNet
 LearningAlgorithm *-> "*" LearningEditProposal : #blockedEdits
-
+LearningEditMotivation <|-- ScoreEditMotivation
+ScoreEditMotivation <|-- PCEditMotivation
+CaseDatabase <.. IndependenceRelationsAlgorithm
 @enduml
