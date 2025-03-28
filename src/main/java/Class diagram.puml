@@ -1,14 +1,16 @@
 @startuml
 
+hide circle
+
 class ProbNet #ffaaaa
 class Node #ffaaaa
 class TablePotential #ffaaaa
 
-interface Comparable<T> {
+interface Comparable<T> <<interface>>  #FFA500 {
 +compareTo(var1:T)
 }
 
-class CaseDatabase #ccff00
+class CaseDatabase #FAD7A0
 class ModelNetUse #ccff00
 class ScoreAndSearchAlgorithm #FFFF00 {
 +ScoreAndSearchAlgorithm(probNet, caseDatabase, metric, alpha)
@@ -60,12 +62,20 @@ abstract class IndependenceRelationsAlgorithm #ffEE00 {
 }
 
 class PCAlgorithm #FFFF00 {
-#cache:Map<Node, Map<Node, PCEditMotivation>>
 +getOptimalEdit(onlyAllowedEdits,onlyPositiveEdits):LearningEditProposal
 +getOptimalEditFromCache(onlyAllowedEdits,onlyPositiveEdits):LearningEditProposal
 +getOrientationEdit(onlyAllowedEdits):LearningEditProposal
 }
 
+class Map<Node, Map<Node, PCEditMotivation>> #FAD7A0
+
+interface IndependenceTester <<interface>> #FFA500 {
+double test(caseDatabase, node1, node2, adjacencySubset)
+}
+
+class CrossEntropyIndependenceTester #FFFF00
+
+CrossEntropyIndependenceTester .right.|> IndependenceTester
 LearningAlgorithm <|-- IndependenceRelationsAlgorithm
 LearningAlgorithm <|-- ScoreAndSearchAlgorithm
 LearningAlgorithm o--> "1" CaseDatabase
@@ -78,7 +88,8 @@ LearningEditMotivation <.right. LearningAlgorithm
 
 IndependenceRelationsAlgorithm <|-- PCAlgorithm
 
-PCAlgorithm o-right-> "1" ProbNet
+PCAlgorithm o-right-> "1" Map:cache
+PCAlgorithm -left-> IndependenceTester
 LearningAlgorithm o-right-> "1" ProbNet
 LearningAlgorithm *-> "*" LearningEditProposal : #blockedEdits
 LearningEditMotivation <|-- ScoreEditMotivation
