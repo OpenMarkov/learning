@@ -28,10 +28,10 @@ class JointProbabilityCalculator #FFFF00 {
 + JointProbabilityCalculator(variables, dataCase, inferenceAlgorithm, expandedNet)
 + Map<Variable, TablePotential> call() throws Exception
     }
-EMAlgorithm *-- "1" JointProbabilityCalculator
+EMAlgorithm *-down-> "1" JointProbabilityCalculator
 
 class LearningEditProposal #00ff00
-Comparable <|.. LearningEditProposal
+Comparable <|.left. LearningEditProposal
 abstract class LearningEditMotivation #00eeff
 Comparable <|.. LearningEditMotivation
 
@@ -75,24 +75,25 @@ double test(caseDatabase, node1, node2, adjacencySubset)
 
 class CrossEntropyIndependenceTester #FFFF00
 
-CrossEntropyIndependenceTester .right.|> IndependenceTester
+CrossEntropyIndependenceTester ..|> IndependenceTester
 LearningAlgorithm <|-- IndependenceRelationsAlgorithm
-LearningAlgorithm <|-- ScoreAndSearchAlgorithm
-LearningAlgorithm o--> "1" CaseDatabase
+LearningAlgorithm <|-right- ScoreAndSearchAlgorithm
+LearningAlgorithm o-right-> "1" CaseDatabase
 ScoreAndSearchAlgorithm <|-- HillClimbingAlgorithm
 LearningAlgorithm <|-- EMAlgorithm
-ModelNetUse <.. LearningAlgorithm
-Node <.. LearningAlgorithm
-TablePotential <.. LearningAlgorithm
-LearningEditMotivation <.right. LearningAlgorithm
+ModelNetUse <.. LearningAlgorithm:<<use>>
+Node <.. LearningAlgorithm:<<use>>
+TablePotential <.. LearningAlgorithm:<<use>>
+LearningEditMotivation <.right. LearningAlgorithm:<<use>>
 
 IndependenceRelationsAlgorithm <|-- PCAlgorithm
 
 PCAlgorithm o-right-> "1" Map:cache
 PCAlgorithm -left-> IndependenceTester
 LearningAlgorithm o-right-> "1" ProbNet
-LearningAlgorithm *-> "*" LearningEditProposal : #blockedEdits
-LearningEditMotivation <|-- ScoreEditMotivation
+
+LearningAlgorithm *-> "*" LearningEditProposal
+
+LearningEditMotivation <|-left- ScoreEditMotivation
 ScoreEditMotivation <|-- PCEditMotivation
-CaseDatabase <.. IndependenceRelationsAlgorithm
 @enduml
