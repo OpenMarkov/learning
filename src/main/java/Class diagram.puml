@@ -31,7 +31,7 @@ class JointProbabilityCalculator #FFFF00 {
 EMAlgorithm *-down-> "1" JointProbabilityCalculator
 
 class LearningEditProposal #00ff00
-Comparable <|.left. LearningEditProposal
+Comparable <|.right. LearningEditProposal
 abstract class LearningEditMotivation #00eeff
 Comparable <|.. LearningEditMotivation
 
@@ -78,7 +78,7 @@ class CrossEntropyIndependenceTester #FFFF00
 CrossEntropyIndependenceTester ..|> IndependenceTester
 LearningAlgorithm <|-- IndependenceRelationsAlgorithm
 LearningAlgorithm <|-right- ScoreAndSearchAlgorithm
-LearningAlgorithm o-right-> "1" CaseDatabase
+LearningAlgorithm o-up-> "1" CaseDatabase
 ScoreAndSearchAlgorithm <|-- HillClimbingAlgorithm
 LearningAlgorithm <|-- EMAlgorithm
 ModelNetUse <.. LearningAlgorithm:<<use>>
@@ -90,10 +90,10 @@ IndependenceRelationsAlgorithm <|-- PCAlgorithm
 
 PCAlgorithm o-right-> "1" Map:cache
 PCAlgorithm -left-> IndependenceTester
-LearningAlgorithm o-right-> "1" ProbNet
+LearningAlgorithm o-up-> "1" ProbNet
 
-LearningAlgorithm *-> "*" LearningEditProposal
+LearningAlgorithm *-up-> "*" LearningEditProposal
 
 LearningEditMotivation <|-left- ScoreEditMotivation
-ScoreEditMotivation <|-- PCEditMotivation
+ScoreEditMotivation <|-left- PCEditMotivation
 @enduml
